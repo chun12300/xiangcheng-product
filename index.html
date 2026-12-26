@@ -27,6 +27,7 @@ h1{font-size:22px;text-align:center;margin:8px 0 2px}
 .row b{color:#f5b301;display:block;font-size:13px;margin-bottom:3px}
 .row span{font-size:16px;line-height:1.5}
 .close{width:100%;padding:13px;border:0;border-radius:12px;background:#f5b301;color:#1a1a1a;font-size:16px;font-weight:700;margin-top:10px;cursor:pointer}
+.memo{width:100%;padding:11px 12px;border-radius:10px;border:1px solid #2c4a7c;background:#081B37;color:#fff;font-size:15px;margin-top:4px}
 .note{color:#9db8dd;font-size:12px;text-align:center;margin-top:16px;line-height:1.6}
 </style></head><body><div class="wrap">
 <h1>祥成企業產品表</h1>
@@ -57,9 +58,13 @@ function open(i){
  `<h2>${i.name}</h2><div style="color:#9db8dd">${i.cat}</div>`+
  `<div class="row"><b>尺寸／規格</b><span>${i.sizes}</span></div>`+
  `<div class="row"><b>用途／通路</b><span>${i.use}</span></div>`+
+ `<div class="row"><b>備註 1</b><textarea class="memo" rows="2" placeholder="空白備註" oninput="saveMemo('${i.name}',1,this.value)">${getMemo(i.name,1)}</textarea></div>`+
+ `<div class="row"><b>備註 2</b><textarea class="memo" rows="2" placeholder="空白備註" oninput="saveMemo('${i.name}',2,this.value)">${getMemo(i.name,2)}</textarea></div>`+
  `<button class="close" onclick="document.getElementById('modal').classList.remove('open')">關閉</button>`;
  document.getElementById('modal').classList.add('open');
 }
 document.getElementById('modal').onclick=e=>{if(e.target.id==='modal')e.target.classList.remove('open')};
+function getMemo(n,k){try{return (JSON.parse(localStorage.getItem('xiangcheng-product-memo')||'{}')[n]||{})[k]||''}catch(e){return ''}}
+function saveMemo(n,k,v){const m=JSON.parse(localStorage.getItem('xiangcheng-product-memo')||'{}');m[n]=m[n]||{};m[n][k]=v;localStorage.setItem('xiangcheng-product-memo',JSON.stringify(m))}
 q.oninput=render;render();
 </script></body></html>
