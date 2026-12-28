@@ -28,10 +28,12 @@ h1{font-size:22px;text-align:center;margin:8px 0 2px}
 .row span{font-size:16px;line-height:1.5}
 .close{width:100%;padding:13px;border:0;border-radius:12px;background:#f5b301;color:#1a1a1a;font-size:16px;font-weight:700;margin-top:10px;cursor:pointer}
 .memo{width:100%;padding:11px 12px;border-radius:10px;border:1px solid #2c4a7c;background:#081B37;color:#fff;font-size:15px;margin-top:4px}
+.memobtns{display:flex;gap:8px;margin-bottom:12px}.memobtns button{flex:1;padding:11px;border-radius:12px;border:1px solid #2c4a7c;background:#0d2447;color:#f5b301;font-size:15px;font-weight:700;cursor:pointer}
 .note{color:#9db8dd;font-size:12px;text-align:center;margin-top:16px;line-height:1.6}
 </style></head><body><div class="wrap">
 <h1>祥成企業產品表</h1>
 <div class="sub">塑膠容器／醫療耗材 · 點產品看尺寸規格</div>
+<div class="memobtns"><button onclick="exportMemo()">匯出備註</button><button onclick="document.getElementById('imp').click()">匯入備註</button><input type="file" id="imp" accept=".json,application/json" style="display:none" onchange="importMemo(this)"></div>
 <input class="search" id="q" placeholder="搜尋產品，如：藥盒、量杯、噴瓶">
 <div class="tabs" id="tabs"></div>
 <div class="grid" id="grid"></div>
@@ -66,5 +68,7 @@ function open(i){
 document.getElementById('modal').onclick=e=>{if(e.target.id==='modal')e.target.classList.remove('open')};
 function getMemo(n,k){try{return (JSON.parse(localStorage.getItem('xiangcheng-product-memo')||'{}')[n]||{})[k]||''}catch(e){return ''}}
 function saveMemo(n,k,v){const m=JSON.parse(localStorage.getItem('xiangcheng-product-memo')||'{}');m[n]=m[n]||{};m[n][k]=v;localStorage.setItem('xiangcheng-product-memo',JSON.stringify(m))}
+function exportMemo(){const m=localStorage.getItem('xiangcheng-product-memo')||'{}';const blob=new Blob([JSON.stringify({app:'xiangcheng-product-memo',exported:new Date().toISOString(),memo:JSON.parse(m)},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='祥成產品備註-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
+function importMemo(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);const memo=d.memo||d;if(typeof memo!=='object'||!memo)throw 0;const cur=JSON.parse(localStorage.getItem('xiangcheng-product-memo')||'{}');let n=0;Object.keys(memo).forEach(k=>{cur[k]=Object.assign({},cur[k],memo[k]);n++});localStorage.setItem('xiangcheng-product-memo',JSON.stringify(cur));alert('匯入完成，共 '+n+' 項產品備註');render()}catch(e){alert('匯入失敗，檔案格式不對')}inp.value=''};r.readAsText(f)}
 q.oninput=render;render();
 </script></body></html>
